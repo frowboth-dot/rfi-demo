@@ -1,0 +1,97 @@
+# Update the RFI dashboard automatically and publish it to GitHub Pages.
+#
+# One-time setup on GitHub: Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+
+name: Update dashboard
+
+# ---------------------------------------------------------------- WHEN it runs
+on:
+  # 1. Whenever one of these three files changes on the main branch.
+  push:
+    branches: [main]
+    paths:
+      - rfi_log.csv
+      - dashboard.py
+      - rfi_analysis.py
+  # 2. By hand: Actions tab -> "Update dashboard" -> "Run workflow".
+  workflow_dispatch:
+
+# ---------------------------------------------------------------- WHAT it is allowed to do
+permissions:
+  contents: write   # lets the bot save (commit) the updated files back to the repo
+  pages: write      # lets the workflow publish to GitHub Pages
+  id-token: write   # lets GitHub Pages confirm the deployment really came from this workflow
+
+# If two runs start close together, let the first finish before the second begins.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # ================================================================ JOB 1: rebuild the files
+  build:
+    runs-on: ubuntu-latest   # a fresh, temporary Linux computer that GitHub lends us
+    steps:
+      # Copy the repository onto that computer.
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      # Install Python 3.12 (and remember downloaded packages to make later runs faster).
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      # Install pandas, matplotlib, etc. from requirements.txt.
+      - name: Install requirements
+        run: pip install -r requirements.txt
+
+      # dashboard.py takes its picture (outputs/rfi_dashboard.png) with a Chromium browser,
+      # so download one. (--with-deps also installs the Linux libraries it needs.)
+      - name: Install the browser used for the dashboard picture
+        run: python -m playwright install --with-deps chromium
+
+      # Rebuild the report and tables (REPORT.md and outputs/*.csv, chart).
+      - name: Run rfi_analysis.py
+        run: python rfi_analysis.py
+
+      # Rebuild index.html and outputs/rfi_dashboard.png.
+      - name: Run dashboard.py
+        run: python dashboard.py
+
+      # Save any files that changed. If nothing changed, do nothing.
+      - name: Commit any changed files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing changed, so there is nothing to commit."
+          else
+            git commit -m "Update dashboard and report (automatic)"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      # Get Pages ready to receive the site.
+      - name: Set up Pages
+        uses: actions/configure-pages@v5
+
+      # Bundle the whole repository (index.html is the home page) into a package for Pages.
+      - name: Package the repository for Pages
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .
+
+  # ================================================================ JOB 2: publish to GitHub Pages
+  deploy:
+    needs: build   # wait until Job 1 has finished successfully
+    runs-on: ubuntu-latest
+    environment:   # GitHub's name for the Pages website; its link is shown on the run page
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
