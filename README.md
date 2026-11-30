@@ -10,7 +10,7 @@ Canyon View Medical Office Building (fictional)
 
 - 4-story, steel-frame medical office building in the Phoenix area
 - Notice to proceed: November 3, 2025
-- Data exported: **October 30, 2026**. Use this as the "as of" date for any aging or past-due calculation.
+- Data exported: **October 30, 2026** (the latest date in the current file). For any aging or past-due calculation, the "as of" date is the **latest `date_submitted` or `date_answered` in `rfi_log.csv`**, not today's date. For the current export that works out to 2026-10-30, and a future export will move the date forward automatically.
 
 ## Files
 
@@ -19,6 +19,8 @@ Canyon View Medical Office Building (fictional)
 | `rfi_log.csv` | The project's RFI log: 250 RFIs |
 | `CLAUDE.md` | Standing instructions that Claude Code reads at the start of every session |
 | `requirements.txt` | Python packages the scripts need |
+| `rfi_analysis.py` | Analysis script. Run with `python rfi_analysis.py`. Calculates average days to answer (by discipline and by assigned_to, Void excluded), past-due open RFIs, and RFIs per month |
+| `REPORT.md` | Written by `rfi_analysis.py`: key findings, tables, and the chart |
 | `outputs/` | Where scripts save charts and tables (created the first time a script runs) |
 
 ## Data dictionary: rfi_log.csv
