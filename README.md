@@ -24,6 +24,7 @@ Canyon View Medical Office Building (fictional)
 | `dashboard.py` | Builds the Weekly RFI Dashboard: `index.html` (one self-contained web page, Inter font embedded) and `outputs/rfi_dashboard.png` (a picture of the same page). Recalculates every number from `rfi_log.csv` (Void left out, calendar days, as-of = latest date in the file). Run with `python dashboard.py`. The first time only, also run `python -m playwright install chromium` to download the browser used for the picture |
 | `index.html` | The dashboard web page written by `dashboard.py`. Double-click to open it in any browser |
 | `dashboard-design.html` | The original design, saved unchanged for reference. `dashboard.py` reproduces it with live numbers |
+| `.github/workflows/update-dashboard.yml` | GitHub Action that rebuilds the report and dashboard and publishes `index.html` to GitHub Pages whenever `rfi_log.csv`, `dashboard.py`, or `rfi_analysis.py` changes on `main` (or when started by hand from the Actions tab). One-time setup: repository Settings > Pages > Source: "GitHub Actions" |
 | `fonts/` | Inter font files (trimmed to the characters the page uses) plus their license. `dashboard.py` embeds them in `index.html` |
 | `rfi_dashboard.py` | Draws the one-page Weekly RFI Dashboard for the OAC meeting (`outputs/weekly_rfi_dashboard.png`). Run with `python rfi_dashboard.py`. Every number is calculated from the log |
 | `outputs/` | Where scripts save charts and tables (created the first time a script runs) |
