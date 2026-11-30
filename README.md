@@ -21,6 +21,7 @@ Canyon View Medical Office Building (fictional)
 | `requirements.txt` | Python packages the scripts need |
 | `rfi_analysis.py` | Analysis script. Run with `python rfi_analysis.py`. Calculates average days to answer (by discipline and by assigned_to, Void excluded), past-due open RFIs, and RFIs per month |
 | `REPORT.md` | Written by `rfi_analysis.py`: key findings, tables, and the chart |
+| `rfi_dashboard.py` | Draws the one-page Weekly RFI Dashboard for the OAC meeting (`outputs/weekly_rfi_dashboard.png`). Run with `python rfi_dashboard.py`. Every number is calculated from the log |
 | `outputs/` | Where scripts save charts and tables (created the first time a script runs) |
 
 ## Data dictionary: rfi_log.csv
